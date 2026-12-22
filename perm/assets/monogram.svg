@@ -1,10 +1,54 @@
-<svg viewBox="0 0 482 467" xmlns="http://www.w3.org/2000/svg">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 -22 530 500" preserveAspectRatio="none">
   <defs>
-    <linearGradient id="fade" x1="0.35" x2="0.48" y1="0" y2="1">
-      <stop stop-color="#fff" stop-opacity=".94"/>
-      <stop offset=".44" stop-color="#fff" stop-opacity=".7"/>
-      <stop offset=".94" stop-color="#fff" stop-opacity="0"/>
+    <!-- Same cutout as the red agency mark. The returns face the blue sky. -->
+    <path id="mark" d="M1.94 200.1 293.91 0 244.10 161.8 480.17 0 336.53 465.4 Q302 469 268.45 466L363.1 159.3 127.03 321.09 176.85 159.3 17.44 268.36Q5.5 235 1.94 200.1Z"/>
+    <linearGradient id="porcelain" x1=".45" y1=".04" x2=".46" y2=".62">
+      <stop stop-color="#e9effd"/>
+      <stop offset=".22" stop-color="#d7e5ff"/>
+      <stop offset=".53" stop-color="#bacbe9"/>
+      <stop offset=".74" stop-color="#cfd8ef"/>
+      <stop offset=".94" stop-color="#ffceba"/>
     </linearGradient>
+    <linearGradient id="sun" x1=".05" x2=".95" y1=".32" y2=".5">
+      <stop stop-color="#607fab" stop-opacity=".55"/>
+      <stop offset=".35" stop-color="#dce8f6" stop-opacity=".26"/>
+      <stop offset=".61" stop-color="#576894" stop-opacity=".25"/>
+      <stop offset=".82" stop-color="#ffe7dd" stop-opacity=".25"/>
+      <stop offset="1" stop-color="#fff3cb" stop-opacity=".62"/>
+    </linearGradient>
+    <linearGradient id="return" x1=".18" x2=".1" y1="0" y2="1">
+      <stop stop-color="#7a93b8"/>
+      <stop offset=".47" stop-color="#435e88"/>
+      <stop offset=".74" stop-color="#344f79"/>
+      <stop offset="1" stop-color="#ad8494"/>
+    </linearGradient>
+    <linearGradient id="shade" x1="0" x2=".12" y1="0" y2="1">
+      <stop stop-color="#273e65"/><stop offset=".33" stop-color="#52668c"/><stop offset=".78" stop-color="#a08291"/>
+    </linearGradient>
+    <linearGradient id="light" x1="0" x2="0" y1="0" y2=".63">
+      <stop stop-color="#f9f8ff"/><stop offset=".47" stop-color="#ffeadf"/><stop offset="1" stop-color="#ff9a51"/>
+    </linearGradient>
+    <pattern id="panels" patternUnits="userSpaceOnUse" width="16" height="16">
+      <path d="M0 16V0H16" stroke="#262e50" stroke-opacity=".23" stroke-width=".6" fill="none"/>
+      <path d="M.6 16V.6H16" stroke="#fff" stroke-opacity=".13" stroke-width=".55" fill="none"/>
+    </pattern>
+    <linearGradient id="trim" x1="0" x2=".13" y1="0" y2=".6">
+      <stop stop-color="#fff" stop-opacity=".92"/><stop offset=".25" stop-color="#fff" stop-opacity=".32"/><stop offset=".78" stop-color="#ffce99" stop-opacity=".8"/>
+    </linearGradient>
+    <path id="thickness" d="M2 200 294 0 269 2 -21 201 -6 270 18 268Z M244 162 480 0 455 3 221 164Z M127 321 104 323 154 161 177 159Z M269 466 245 470 341 161 364 159Z"/>
+    <path id="edge" d="M294 0 244.1 161.8M480 0 336.5 465.4"/>
+    <filter id="glint" x="-30%" y="-10%" width="160%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="3"/></filter>
   </defs>
-  <path fill="url(#fade)" transform="translate(0 -134)" d="M1.93727 334.135L293.911 134.043L244.096 295.837L480.166 134.043L336.531 599.445Q302.236 603 268.45 600L363.1 293.339L127.03 455.134L176.845 293.339L17.4354 402.405Q5.5 369 1.93727 334.135Z"/>
+  <g stroke-linejoin="round">
+    <use href="#thickness" fill="url(#return)"/>
+    <path fill="url(#shade)" d="M17 268 -6 270 154 161 177 159Z M127 321 104 323 341 161 363 159Z"/>
+    <use href="#thickness" fill="url(#panels)"/>
+    <use href="#mark" fill="url(#porcelain)"/>
+    <use href="#mark" fill="url(#sun)" stroke="#d2e1fa" stroke-opacity=".6" stroke-width=".8"/>
+    <use href="#mark" fill="url(#panels)"/>
+    <path d="M2 200 294 0M244 162 480 0" stroke="#c9e1ff" stroke-width="1.25" fill="none"/>
+    <use href="#edge" stroke="url(#light)" stroke-width="5.5" fill="none" filter="url(#glint)" opacity=".92"/>
+    <use href="#edge" stroke="url(#trim)" stroke-width="2.8" fill="none"/>
+    <path d="M480 0 336.53 465" stroke="#fff4e2" stroke-width=".85" fill="none"/>
+  </g>
 </svg>

@@ -215,8 +215,9 @@
 .b-social .b-button:nth-child(2) { background:#2b2d31; color:white }
 .b-social .b-go { background:transparent; color:inherit }
 .b-phone { font-size:clamp(26px,2.4vw,42px); font-weight:550; margin-bottom:.25em }
-.b-office { position:relative; display:flex; justify-content:space-between; align-items:flex-end; padding:var(--b-pad); border-radius:var(--b-r); overflow:hidden; min-height:260px }
-.b-office::before { content:''; position:absolute; inset:0; z-index:1; background:linear-gradient(transparent 42%,rgb(0 0 0 / .84)) }
+.b-office { position:relative; display:flex; justify-content:space-between; align-items:flex-end; padding:var(--b-pad); border-radius:var(--b-r); overflow:hidden; min-height:clamp(338px,34vw,535px) }
+.b-office img { object-position:50% 16% }
+.b-office::before { content:''; position:absolute; inset:0; z-index:1; background:linear-gradient(180deg,transparent 54%,#020d1e62 68%,#000813ee) }
 .b-office span { position:relative; z-index:1 }
 .b-office strong { display:block; font-size:1.25em; margin-bottom:.25em; font-weight:600 }
 .b-footnav, .b-bottom { padding-block:2.8em; border-top:1px solid #343538; align-items:start; grid-template-columns:1.25fr .9fr 1fr auto }
@@ -256,7 +257,7 @@
   .b-aside h2 br { display:none }
   .b-aside .b-button { margin-top:24px }
   .b-touch { grid-template-columns:1fr }
-  .b-office { margin-top:22px; min-height:320px }
+  .b-office { margin-top:22px; min-height:clamp(310px,77vw,645px) }
   .b-footnav { grid-template-columns:1fr 1fr }
   .b-up { grid-area:1/2; justify-self:end }
   .b-bottom { grid-template-columns:1fr; gap:10px }
@@ -291,7 +292,7 @@
   .b-caption { padding-right:52px }
   .b-footer .b-wrap { width:90% }
   .b-touch { padding-block:44px }
-  .b-office { min-height:238px; gap:6px }
+  .b-office { gap:6px }
   .b-office strong { font-size:18px }
   .b-social .b-button { font-size:14px; padding:5px 5px 5px 15px; gap:3px }
   .b-social .b-go { width:34px; height:34px }
@@ -301,4 +302,8 @@
 }
 @media (prefers-reduced-motion:reduce) {
   .b-main *, .b-main *::before, .b-main *::after { transition:none !important }
+}
+@media(max-width:374px){
+ .b-office{padding:16px}
+ .b-office strong{font-size:clamp(15.5px,4.8vw,17px)}
 }

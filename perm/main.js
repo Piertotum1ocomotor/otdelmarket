@@ -13,7 +13,7 @@
   const start = performance.now();
   let frame=0, last=0, position=0, target=0, scroll=0, lift=0, pointer=0, drift=0, selecting=false;
   let width, size, height, step, angle, extent;
-  let drag=null, dragged=false, ready=reduce.matches, isNear=true;
+  let drag=null, suppressClick=false, ready=reduce.matches, isNear=true;
 
   // Place the case studies around an elliptical arc. During the intro and
   // on the way out the radius contracts while the cards turn face-on.
@@ -27,14 +27,14 @@
     const progress=muted ? 0 : smooth(clamp((scroll/height-.3)/.59));
     const radius=muted ? 1 : (intro * (1-progress*.91));
     const blend=muted?1:1-Math.exp(-dt*11.8);
-    position+= (target-position)*(drag||muted ? 1 : blend);
+    position+= (target-position)*(drag?.active||muted ? 1 : blend);
     if (Math.abs(target-position)<.001) position=target;
     drift+=(pointer-drift)*(muted?1:1-Math.exp(-dt*5));
     lift+=(progress-lift)*blend;
     const swing=muted?0:drift*size*.04;
     const rest=!ready ? ease(clamp((time-start-170)/630)) : 1;
     const offsetY=muted?0:((1-rest)*size*.58-lift*size*.1);
-    sign.style.transform=muted?'none':'translate3d('+swing*.55+'px,'+Math.min(32,scroll*.047)+'px,0)';
+    sign.style.transform=muted?'none':'translate3d('+swing*.38+'px,'+(-Math.min(12,scroll*.023))+'px,0)';
     panorama.style.transform=muted ? 'none' : 'translate3d('+(-swing*.62)+'px,'+Math.min(53,scroll*.075)+'px,0) scale(1.025)';
     cards.forEach(({el},index) => {
       const diff = mod(index-position+count/2)-count/2;
@@ -117,31 +117,69 @@
   });
   fan.addEventListener('pointerdown',e=>{
     if(!e.isPrimary||e.button!==0)return;
-    dragged=false;
-    drag={x:e.clientX, y:e.clientY, from:position, id:e.pointerId};
+    suppressClick=false;
+    drag={x:e.clientX, y:e.clientY, id:e.pointerId, time:e.timeStamp, active:false};
   });
   fan.addEventListener('dragstart',e=>e.preventDefault());
-  window.addEventListener('pointermove',e=>{
+  function move(e) {
     if(!drag||drag.id!==e.pointerId)return;
     const x=e.clientX-drag.x, y=e.clientY-drag.y;
-    if (!dragged && Math.abs(y)>Math.abs(x)+6){drag=null;return}
-    if (!dragged && Math.abs(x)<7)return;
-    if (!dragged){fan.setPointerCapture(e.pointerId);dragged=true;fan.classList.add('dragging')}
+    if (!drag.active) {
+      if (Math.max(Math.abs(x),Math.abs(y))<6)return;
+      if (Math.abs(y)>=Math.abs(x)){drag=null;return}
+      if (e.type==='pointermove')fan.setPointerCapture(e.pointerId);
+      drag.active=true;
+      drag.from=position;
+      drag.startIndex=target;
+      fan.classList.add('dragging');
+    }
     target=drag.from-x/step;
     schedule();
-  });
+  }
+  window.addEventListener('pointermove',move);
   function drop(e) {
     if (!drag||e.pointerId!==drag.id)return;
-    if (dragged) {
-      fan.classList.remove('dragging');
-      const dx=target-drag.from;
-      go(Math.round(drag.from)+(Math.abs(dx)>.19?Math.sign(dx)*Math.max(1,Math.round(Math.abs(dx))):0));
-      setTimeout(()=>dragged=false,0);
-    }
+    // A quick flick can end between two move events.
+    if (e.type==='pointerup')move(e);
+    const gesture=drag;
     drag=null;
+    if (!gesture?.active)return;
+    fan.classList.remove('dragging');
+    suppressClick=true;
+    const distance=gesture.x-e.clientX;
+    const threshold=e.timeStamp-gesture.time<240 ? 14 : Math.min(32,step*.17);
+    const shift=e.type==='pointerup' && Math.abs(distance)>=threshold
+      ? Math.sign(distance)*Math.max(1,Math.round(Math.abs(distance)/step)) : 0;
+    go(gesture.startIndex+shift);
   }
   addEventListener('pointerup',drop);
   addEventListener('pointercancel',drop);
+  fan.addEventListener('lostpointercapture',e=>{if (e.target===fan)drop(e)});
+  fan.addEventListener('click',e=>{
+    // Block only the synthetic click after dragging, never keyboard activation.
+    if (!suppressClick||!e.detail)return;
+    e.preventDefault();
+    e.stopPropagation();
+  },true);
+
+  // Trackpads keep emitting smaller wheel deltas after the fingers lift.
+  // Advance once per horizontal gesture and ignore its momentum tail.
+  let wheelTime=-Infinity, wheelTotal=0, wheelStepped=false;
+  fan.addEventListener('wheel',e=>{
+    if (drag||e.ctrlKey||e.metaKey||Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;
+    if(e.cancelable)e.preventDefault();
+    const dx=e.deltaX*(e.deltaMode===1?16:e.deltaMode===2?width:1);
+    if (e.timeStamp-wheelTime>150 || (dx*wheelTotal<0 && Math.abs(dx)>4)) {
+      wheelTotal=0;
+      wheelStepped=false;
+    }
+    wheelTime=e.timeStamp;
+    if(wheelStepped)return;
+    wheelTotal+=dx;
+    if(Math.abs(wheelTotal)<14)return;
+    wheelStepped=true;
+    go(target+Math.sign(wheelTotal));
+  },{passive:false});
 
   // Native dialogs supply keyboard containment and return focus on close.
   const story=$('#case-modal'), contact=$('#contact-modal'), menu=$('#menu');
@@ -164,7 +202,7 @@
   cards.forEach(({info,link})=>link.addEventListener('click',e=>{
     if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
     e.preventDefault();
-    if(dragged||selecting)return;
+    if(selecting)return;
     $('.story-image',story).replaceChildren();
     if(info.img){
       const image=new Image();
