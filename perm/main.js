@@ -182,15 +182,13 @@
   },{passive:false});
 
   // Native dialogs supply keyboard containment and return focus on close.
-  const story=$('#case-modal'), contact=$('#contact-modal'), menu=$('#menu');
+  const story=$('#case-modal'), contact=$('#contact-modal');
   function open(layer) {
-    if (menu.open) menu.close();
     layer.showModal();
     layer.scrollTop=0;
   }
-  $('.open-menu').addEventListener('click',()=>open(menu));
   document.querySelectorAll('[data-contact]').forEach(btn=>btn.addEventListener('click',()=>open(contact)));
-  document.querySelectorAll('.layer').forEach(layer=>{
+  [story,contact].forEach(layer=>{
     layer.addEventListener('click',e=>{
       if(e.target.closest('[data-close],a[href^="#"]'))layer.close();
       if(e.target===layer) {
@@ -216,7 +214,4 @@
     $('.full-case',story).href=info.link;
     open(story);
   }));
-  {
-    matchMedia('(min-width:901px)').addEventListener('change',event=>{if(event.matches && menu.open)menu.close()});
-  }
 })();
